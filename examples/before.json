@@ -1,0 +1,11 @@
+{
+  "skill_id": "github-agent-skill",
+  "version": "0.1.0",
+  "capabilities": [
+    {
+      "id": "credential_read",
+      "source": "manual",
+      "evidence": "Reads token from environment variable"
+    }
+  ]
+}

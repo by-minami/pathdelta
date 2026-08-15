@@ -1,0 +1,20 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pathdelta"
+version = "0.1.0"
+description = "Compare normalized AI Agent Skill capability snapshots for newly reachable attack paths."
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [
+  { name = "PathDelta contributors" }
+]
+dependencies = []
+
+[project.scripts]
+pathdelta = "pathdelta.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pathdelta"]
