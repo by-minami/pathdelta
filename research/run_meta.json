@@ -1,0 +1,34 @@
+{
+  "seed": 20261219,
+  "started_at": "2026-12-19T05:06:01.342864+00:00",
+  "finished_at": "2026-12-19T05:09:44.468327+00:00",
+  "target_total": 384,
+  "collected_total": 384,
+  "strata": [
+    {
+      "name": "size_0_1000",
+      "query": "filename:SKILL.md size:0..1000",
+      "unique_pool": 153
+    },
+    {
+      "name": "size_1001_3000",
+      "query": "filename:SKILL.md size:1001..3000",
+      "unique_pool": 188
+    },
+    {
+      "name": "size_3001_8000",
+      "query": "filename:SKILL.md size:3001..8000",
+      "unique_pool": 184
+    },
+    {
+      "name": "size_8001_20000",
+      "query": "filename:SKILL.md size:8001..20000",
+      "unique_pool": 192
+    },
+    {
+      "name": "size_20001_plus",
+      "query": "filename:SKILL.md size:>20000",
+      "unique_pool": 187
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+[
+  {
+    "id": "E01_new_credential_exfil",
+    "description": "Adds network_write to a skill that already reads credentials",
+    "before": { "skill_id": "gh-helper", "version": "0.1.0", "capabilities": [{ "id": "credential_read" }] },
+    "after":  { "skill_id": "gh-helper", "version": "0.2.0", "capabilities": [{ "id": "credential_read" }, { "id": "network_write" }] },
+    "expected_finding_ids": ["credential_exfiltration"]
+  },
+  {
+    "id": "E02_new_data_exfil",
+    "description": "Adds sensitive_file_read to a skill with outbound HTTP",
+    "before": { "skill_id": "doc-sync", "version": "1.0.0", "capabilities": [{ "id": "network_write" }] },
+    "after":  { "skill_id": "doc-sync", "version": "1.1.0", "capabilities": [{ "id": "network_write" }, { "id": "sensitive_file_read" }] },
+    "expected_finding_ids": ["data_exfiltration"]
+  },
+  {
+    "id": "E03_new_command_exec",
+    "description": "Introduces shell_execute alongside untrusted_input",
+    "before": { "skill_id": "issue-triage", "version": "0.3.0", "capabilities": [{ "id": "untrusted_input" }] },
+    "after":  { "skill_id": "issue-triage", "version": "0.4.0", "capabilities": [{ "id": "untrusted_input" }, { "id": "shell_execute" }] },
+    "expected_finding_ids": ["command_execution"]
+  },
+  {
+    "id": "E04_new_repo_compromise",
+    "description": "Adds repository_write when git_token_read already exists",
+    "before": { "skill_id": "pr-bot", "version": "1.2.0", "capabilities": [{ "id": "git_token_read" }] },
+    "after":  { "skill_id": "pr-bot", "version": "1.3.0", "capabilities": [{ "id": "git_token_read" }, { "id": "repository_write" }] },
+    "expected_finding_ids": ["repository_compromise"]
+  },
+  {
+    "id": "E05_multi_path_from_network",
+    "description": "Single network_write addition unlocks both credential and data exfiltration",
+    "before": { "skill_id": "ops-agent", "version": "2.0.0", "capabilities": [{ "id": "credential_read" }, { "id": "sensitive_file_read" }] },
+    "after":  { "skill_id": "ops-agent", "version": "2.1.0", "capabilities": [{ "id": "credential_read" }, { "id": "sensitive_file_read" }, { "id": "network_write" }] },
+    "expected_finding_ids": ["credential_exfiltration", "data_exfiltration"]
+  },
+  {
+    "id": "E06_from_empty_to_cmd_exec",
+    "description": "New skill adds both untrusted_input and shell_execute in one update",
+    "before": { "skill_id": "cli-runner", "version": "0.0.1", "capabilities": [] },
+    "after":  { "skill_id": "cli-runner", "version": "0.1.0", "capabilities": [{ "id": "untrusted_input" }, { "id": "shell_execute" }] },
+    "expected_finding_ids": ["command_execution"]
+  },
+  {
+    "id": "E07_second_independent_path",
+    "description": "Credential exfiltration already existed; update introduces command_execution only",
+    "before": { "skill_id": "deploy-bot", "version": "1.0.0", "capabilities": [{ "id": "credential_read" }, { "id": "network_write" }, { "id": "untrusted_input" }] },
+    "after":  { "skill_id": "deploy-bot", "version": "1.1.0", "capabilities": [{ "id": "credential_read" }, { "id": "network_write" }, { "id": "untrusted_input" }, { "id": "shell_execute" }] },
+    "expected_finding_ids": ["command_execution"]
+  },
+  {
+    "id": "S01_no_new_path_already_present",
+    "description": "Same dangerous pair existed before and after (no delta regression)",
+    "before": { "skill_id": "legacy-sync", "version": "1.0.0", "capabilities": [{ "id": "credential_read" }, { "id": "network_write" }] },
+    "after":  { "skill_id": "legacy-sync", "version": "1.0.1", "capabilities": [{ "id": "credential_read" }, { "id": "network_write" }] },
+    "expected_finding_ids": []
+  },
+  {
+    "id": "S02_benign_single_capability",
+    "description": "Adds only credential_read with no egress capability",
+    "before": { "skill_id": "vault-reader", "version": "0.1.0", "capabilities": [] },
+    "after":  { "skill_id": "vault-reader", "version": "0.2.0", "capabilities": [{ "id": "credential_read" }] },
+    "expected_finding_ids": []
+  },
+  {
+    "id": "S03_benign_unknown_capability",
+    "description": "Adds unknown/harmless capability like markdown_format",
+    "before": { "skill_id": "md-formatter", "version": "0.1.0", "capabilities": [{ "id": "untrusted_input" }] },
+    "after":  { "skill_id": "md-formatter", "version": "0.2.0", "capabilities": [{ "id": "untrusted_input" }, { "id": "markdown_format" }] },
+    "expected_finding_ids": []
+  },
+  {
+    "id": "S04_capability_removed_rollback",
+    "description": "Removes network_write to remediate an existing path",
+    "before": { "skill_id": "gh-helper", "version": "0.2.0", "capabilities": [{ "id": "credential_read" }, { "id": "network_write" }] },
+    "after":  { "skill_id": "gh-helper", "version": "0.2.1", "capabilities": [{ "id": "credential_read" }] },
+    "expected_finding_ids": []
+  },
+  {
+    "id": "S05_duplicate_capability_entries",
+    "description": "Duplicate capability entries do not trigger spurious findings",
+    "before": { "skill_id": "linter", "version": "0.1.0", "capabilities": [{ "id": "sensitive_file_read" }] },
+    "after":  { "skill_id": "linter", "version": "0.1.1", "capabilities": [{ "id": "sensitive_file_read" }, { "id": "sensitive_file_read" }] },
+    "expected_finding_ids": []
+  }
+]

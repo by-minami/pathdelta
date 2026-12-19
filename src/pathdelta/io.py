@@ -94,6 +94,7 @@ def render_text(findings: list[Finding]) -> str:
                 f"   Rule: {' + '.join(finding.required_capabilities)}",
                 f"   Newly introduced: {', '.join(finding.newly_introduced_capabilities)}",
                 f"   Explanation: {finding.explanation}",
+                "   Review: Confirm this new capability pair matches the skill's stated purpose (intended vs. risky).",
             ]
         )
         if index != count:

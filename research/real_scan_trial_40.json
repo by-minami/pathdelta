@@ -1,0 +1,533 @@
+[
+  {
+    "repo": "wca0/liquid-glass-scifi-ui",
+    "stars": 0,
+    "type": "scripts",
+    "files_scanned": 3,
+    "caps": [],
+    "findings_if_new": []
+  },
+  {
+    "repo": "Treasoni/study-system",
+    "stars": 3,
+    "type": "scripts",
+    "files_scanned": 2,
+    "caps": [],
+    "findings_if_new": []
+  },
+  {
+    "repo": "Yonkoo11/hermes-dojo",
+    "stars": 200,
+    "type": "scripts",
+    "files_scanned": 9,
+    "caps": [
+      {
+        "id": "credential_read",
+        "evidence": "scripts/fixer.py:365: rsync -avz --exclude node_modules --exclude .git --exclude .env . user@server:"
+      },
+      {
+        "id": "network_write",
+        "evidence": "scripts/demo.py:97: {\"action\": \"patch\", \"target\": \"web-extract\", \"description\": \"Added curl fallback"
+      },
+      {
+        "id": "repository_write",
+        "evidence": "scripts/fixer.py:278: - `git push --force`"
+      },
+      {
+        "id": "shell_execute",
+        "evidence": "scripts/fixer.py:24: import subprocess"
+      }
+    ],
+    "findings_if_new": [
+      "credential_exfiltration"
+    ]
+  },
+  {
+    "repo": "worldware-studios/i18n-skills",
+    "stars": 0,
+    "type": "scripts",
+    "files_scanned": 1,
+    "caps": [],
+    "findings_if_new": []
+  },
+  {
+    "repo": "eugenepyvovarov/things3-agent-skill",
+    "stars": 19,
+    "type": "scripts",
+    "files_scanned": 5,
+    "caps": [
+      {
+        "id": "shell_execute",
+        "evidence": "scripts/url_scheme.py:3: import subprocess"
+      }
+    ],
+    "findings_if_new": []
+  },
+  {
+    "repo": "voltwake/xianyu-monitor",
+    "stars": 54,
+    "type": "scripts",
+    "files_scanned": 3,
+    "caps": [
+      {
+        "id": "credential_read",
+        "evidence": "scripts/xianyu.js:22: const CDP_PORT = process.env.XIANYU_CDP_PORT || 18803;"
+      },
+      {
+        "id": "network_write",
+        "evidence": "scripts/setup-chrome.sh:11: if curl -s \"http://127.0.0.1:$PORT/json/version\" > /dev/null 2>&1; then"
+      },
+      {
+        "id": "shell_execute",
+        "evidence": "scripts/xianyu.js:254: const { execSync } = require('child_process');"
+      }
+    ],
+    "findings_if_new": [
+      "credential_exfiltration"
+    ]
+  },
+  {
+    "repo": "MichelRojo86WPP/copilot-config",
+    "stars": 0,
+    "type": "scripts",
+    "files_scanned": 4,
+    "caps": [],
+    "findings_if_new": []
+  },
+  {
+    "repo": "Sunwood-ai-labs/draw-io-skill",
+    "stars": 51,
+    "type": "scripts",
+    "files_scanned": 10,
+    "caps": [
+      {
+        "id": "credential_read",
+        "evidence": "scripts/export-drawio.mjs:197: const programFiles = process.env.ProgramFiles;"
+      },
+      {
+        "id": "shell_execute",
+        "evidence": "scripts/export-drawio.mjs:6: import { spawn } from 'node:child_process';"
+      },
+      {
+        "id": "untrusted_input",
+        "evidence": "scripts/find_aws_icon.py:58: if len(sys.argv) < 2:"
+      }
+    ],
+    "findings_if_new": [
+      "command_execution"
+    ]
+  },
+  {
+    "repo": "Kuberwastaken/litmus",
+    "stars": 73,
+    "type": "scripts",
+    "files_scanned": 7,
+    "caps": [
+      {
+        "id": "untrusted_input",
+        "evidence": "scripts/results.sh:32: attempts_dir, top_n_str, filter_agent, filter_focus = sys.argv[1], sys.argv[2"
+      }
+    ],
+    "findings_if_new": []
+  },
+  {
+    "repo": "Rimagination/dy-note",
+    "stars": 186,
+    "type": "scripts",
+    "files_scanned": 10,
+    "caps": [
+      {
+        "id": "credential_read",
+        "evidence": "scripts/check_environment.py:50: return Path(os.environ.get(\"RIMAGINATION_NOTE_CACHE\", Path.home() /"
+      },
+      {
+        "id": "network_write",
+        "evidence": "scripts/fetch_douyin_comments.py:179: const r = await fetch(u.toString(), {{credentials: 'include'}}"
+      },
+      {
+        "id": "shell_execute",
+        "evidence": "scripts/check_environment.py:9: import subprocess"
+      },
+      {
+        "id": "untrusted_input",
+        "evidence": "scripts/fetch_douyin_comments.py:677: raise SystemExit(main(sys.argv[1:]))"
+      }
+    ],
+    "findings_if_new": [
+      "command_execution",
+      "credential_exfiltration"
+    ]
+  },
+  {
+    "repo": "op7418/Claude-to-IM-skill",
+    "stars": 2904,
+    "type": "scripts",
+    "files_scanned": 9,
+    "caps": [
+      {
+        "id": "credential_read",
+        "evidence": "scripts/doctor.sh:141: if [ -f \"$CONFIG_FILE\" ] && grep -qE \"^ANTHROPIC_(API_KEY|AUTH_TOKEN)=\" \"$CON"
+      },
+      {
+        "id": "network_write",
+        "evidence": "scripts/doctor.sh:305: TG_RESULT=$(curl -s --max-time 5 \"https://api.telegram.org/bot${TG_TOKEN}/get"
+      },
+      {
+        "id": "shell_execute",
+        "evidence": "scripts/build.js:11: // SDK must stay external — it spawns a CLI subprocess and resolves"
+      },
+      {
+        "id": "untrusted_input",
+        "evidence": "SKILL.md:10: Do NOT use for: building standalone bots, webhook integrations, or coding with I"
+      }
+    ],
+    "findings_if_new": [
+      "command_execution",
+      "credential_exfiltration"
+    ]
+  },
+  {
+    "repo": "afx-team/agent-skill-npm-boilerplate",
+    "stars": 25,
+    "type": "scripts",
+    "files_scanned": 2,
+    "caps": [],
+    "findings_if_new": []
+  },
+  {
+    "repo": "lingge66/binance-Quant-Zero",
+    "stars": 65,
+    "type": "scripts",
+    "files_scanned": 5,
+    "caps": [
+      {
+        "id": "credential_read",
+        "evidence": "telegram_gateway.py:73: logging.warning(\"⚠️ 未配置 TELEGRAM_CHAT_ID，任何人都可以控制机甲！请立即在 .env 中配置！\")"
+      },
+      {
+        "id": "network_write",
+        "evidence": "telegram_gateway.py:38: _instance_lock_socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)"
+      },
+      {
+        "id": "shell_execute",
+        "evidence": "telegram_gateway.py:21: import subprocess"
+      }
+    ],
+    "findings_if_new": [
+      "credential_exfiltration"
+    ]
+  },
+  {
+    "repo": "lgz-star/novel-pro",
+    "stars": 37,
+    "type": "scripts",
+    "files_scanned": 2,
+    "caps": [
+      {
+        "id": "untrusted_input",
+        "evidence": "scripts/check_chapter_wordcount.py:150: if len(sys.argv) < 2:"
+      }
+    ],
+    "findings_if_new": []
+  },
+  {
+    "repo": "areai51/jutsu",
+    "stars": 0,
+    "type": "scripts",
+    "files_scanned": 2,
+    "caps": [],
+    "findings_if_new": []
+  },
+  {
+    "repo": "dataforseo/mcp-server-typescript",
+    "stars": 270,
+    "type": "scripts",
+    "files_scanned": 3,
+    "caps": [],
+    "findings_if_new": []
+  },
+  {
+    "repo": "app-incubator-xyz/skill-vetter",
+    "stars": 63,
+    "type": "scripts",
+    "files_scanned": 4,
+    "caps": [
+      {
+        "id": "network_write",
+        "evidence": "scripts/install.sh:5: #   bash <(curl -s https://raw.githubusercontent.com/app-incubator-xyz/skill-v"
+      }
+    ],
+    "findings_if_new": []
+  },
+  {
+    "repo": "AO-HyS/development-system",
+    "stars": 0,
+    "type": "scripts",
+    "files_scanned": 1,
+    "caps": [
+      {
+        "id": "network_write",
+        "evidence": "SKILL.md:46: - `guard-config-write` blocks writes to `protectedWriteTargets`: `~/.codex/hooks"
+      },
+      {
+        "id": "repository_write",
+        "evidence": "SKILL.md:52: - `merge-gate` blocks `gh pr merge` unless it names the PR explicitly (its URL, "
+      },
+      {
+        "id": "shell_execute",
+        "evidence": "SKILL.md:40: - `$(…)`, backticks, `<(…)` and `>(…)` are evaluated recursively up to `maxSubst"
+      }
+    ],
+    "findings_if_new": []
+  },
+  {
+    "repo": "darksider-9/master-thesis-studio-skill",
+    "stars": 140,
+    "type": "scripts",
+    "files_scanned": 10,
+    "caps": [
+      {
+        "id": "network_write",
+        "evidence": "scripts/reference_tools.py:8: from urllib.request import Request, urlopen"
+      },
+      {
+        "id": "untrusted_input",
+        "evidence": "scripts/flat_opc_converter.py:160: if len(sys.argv) != 4:"
+      }
+    ],
+    "findings_if_new": []
+  },
+  {
+    "repo": "albertshiney/websitegenerator",
+    "stars": 95,
+    "type": "scripts",
+    "files_scanned": 6,
+    "caps": [
+      {
+        "id": "credential_read",
+        "evidence": "tools/control.py:21: DB = Path(os.environ.get('REVAMP_DB', ROOT / 'data' / 'revamp.sqlite3'))"
+      },
+      {
+        "id": "network_write",
+        "evidence": "tools/site_assets.py:18: import http.client"
+      },
+      {
+        "id": "shell_execute",
+        "evidence": "tools/quick_site.py:10: import subprocess"
+      }
+    ],
+    "findings_if_new": [
+      "credential_exfiltration"
+    ]
+  },
+  {
+    "repo": "RitualDev-Lab/SkillPrism",
+    "stars": 3,
+    "type": "scripts",
+    "files_scanned": 2,
+    "caps": [],
+    "findings_if_new": []
+  },
+  {
+    "repo": "eddmann/strava-cli",
+    "stars": 28,
+    "type": "scripts",
+    "files_scanned": 3,
+    "caps": [
+      {
+        "id": "network_write",
+        "evidence": "install-skill.sh:13: curl -fsSL \"$SKILL_URL\" -o \"${CLAUDE_DIR}/SKILL.md\""
+      }
+    ],
+    "findings_if_new": []
+  },
+  {
+    "repo": "rani5467/AegisCore",
+    "stars": 0,
+    "type": "scripts",
+    "files_scanned": 2,
+    "caps": [
+      {
+        "id": "network_write",
+        "evidence": "scripts/agent.py:102: with ctx.wrap_socket(socket.socket(), server_hostname=hostname) as s:"
+      }
+    ],
+    "findings_if_new": []
+  },
+  {
+    "repo": "maquina-app/rails-upgrade-skill",
+    "stars": 85,
+    "type": "scripts",
+    "files_scanned": 2,
+    "caps": [],
+    "findings_if_new": []
+  },
+  {
+    "repo": "adamlyttleapps/claude-skill-aso-appstore-screenshots",
+    "stars": 1867,
+    "type": "scripts",
+    "files_scanned": 4,
+    "caps": [],
+    "findings_if_new": []
+  },
+  {
+    "repo": "ilmenit/atari-800-skills",
+    "stars": 28,
+    "type": "scripts",
+    "files_scanned": 3,
+    "caps": [
+      {
+        "id": "credential_read",
+        "evidence": "scripts/emulator_smoke.py:31: os.environ.get('ATARI800', 'atari800'),"
+      },
+      {
+        "id": "shell_execute",
+        "evidence": "scripts/emulator_smoke.py:11: import subprocess"
+      }
+    ],
+    "findings_if_new": []
+  },
+  {
+    "repo": "petar-nauka/fact-check-skill",
+    "stars": 86,
+    "type": "scripts",
+    "files_scanned": 5,
+    "caps": [],
+    "findings_if_new": []
+  },
+  {
+    "repo": "yizhiyanhua-ai/fireworks-open-eli5",
+    "stars": 193,
+    "type": "scripts",
+    "files_scanned": 8,
+    "caps": [
+      {
+        "id": "credential_read",
+        "evidence": "scripts/agent-install-canary.mjs:11: const cliVersion = process.env.SKILLS_CLI_VERSION || \"1.5.23\";"
+      },
+      {
+        "id": "network_write",
+        "evidence": "scripts/serve.mjs:435: if (!LOOPBACK_ADDRESSES.has(request.socket.remoteAddress)) {"
+      },
+      {
+        "id": "shell_execute",
+        "evidence": "scripts/agent-install-canary.mjs:3: import { spawnSync } from \"node:child_process\";"
+      }
+    ],
+    "findings_if_new": [
+      "credential_exfiltration"
+    ]
+  },
+  {
+    "repo": "derekphilipau/museum-semantic-search",
+    "stars": 11,
+    "type": "scripts",
+    "files_scanned": 10,
+    "caps": [
+      {
+        "id": "credential_read",
+        "evidence": "scripts/index-with-env.sh:2: # Load environment variables from .env.local and run index-artworks"
+      },
+      {
+        "id": "network_write",
+        "evidence": "SKILL.md:34: curl -X POST https://museum-semantic-search.vercel.app/api/mcp/search \\"
+      }
+    ],
+    "findings_if_new": [
+      "credential_exfiltration"
+    ]
+  },
+  {
+    "repo": "ychoi-kr/claude-ffmpeg-skill",
+    "stars": 100,
+    "type": "scripts",
+    "files_scanned": 3,
+    "caps": [
+      {
+        "id": "shell_execute",
+        "evidence": "validate.py:7: import subprocess"
+      }
+    ],
+    "findings_if_new": []
+  },
+  {
+    "repo": "Yash000/9tattvas",
+    "stars": 0,
+    "type": "md_only",
+    "files_scanned": 1,
+    "caps": [],
+    "findings_if_new": []
+  },
+  {
+    "repo": "freestylefly/daily-reporter-skill",
+    "stars": 31,
+    "type": "md_only",
+    "files_scanned": 1,
+    "caps": [],
+    "findings_if_new": []
+  },
+  {
+    "repo": "LucasSilvafls/Dashboard_Gest-o_Velocidade_-_Premia-o",
+    "stars": 0,
+    "type": "md_only",
+    "files_scanned": 1,
+    "caps": [],
+    "findings_if_new": []
+  },
+  {
+    "repo": "sublimecoder/aios",
+    "stars": 0,
+    "type": "md_only",
+    "files_scanned": 1,
+    "caps": [],
+    "findings_if_new": []
+  },
+  {
+    "repo": "Angriff36/task-orchestrator",
+    "stars": 0,
+    "type": "md_only",
+    "files_scanned": 1,
+    "caps": [],
+    "findings_if_new": []
+  },
+  {
+    "repo": "xiaoshiyilangzhao1996-droid/Skill-Schema-V2",
+    "stars": 16,
+    "type": "md_only",
+    "files_scanned": 1,
+    "caps": [],
+    "findings_if_new": []
+  },
+  {
+    "repo": "sbarteau2022/MetaSuperIntelligenceLabs-GlobalHack-A-thon-SoloDevTrack",
+    "stars": 0,
+    "type": "md_only",
+    "files_scanned": 1,
+    "caps": [],
+    "findings_if_new": []
+  },
+  {
+    "repo": "NagareNegishi/Job-Application-Tracker",
+    "stars": 0,
+    "type": "md_only",
+    "files_scanned": 1,
+    "caps": [],
+    "findings_if_new": []
+  },
+  {
+    "repo": "zhudan930612/grill-me",
+    "stars": 56,
+    "type": "md_only",
+    "files_scanned": 1,
+    "caps": [],
+    "findings_if_new": []
+  },
+  {
+    "repo": "GetStoreConnect/ai",
+    "stars": 1,
+    "type": "md_only",
+    "files_scanned": 1,
+    "caps": [],
+    "findings_if_new": []
+  }
+]
