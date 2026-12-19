@@ -56,4 +56,6 @@ MVP_RULES: tuple[Rule, ...] = (
 
 
 def finding_sort_key(finding_id: str, severity: str) -> tuple[int, str]:
+    if severity not in SEVERITY_ORDER:
+        raise ValueError(f"unknown severity '{severity}' for rule '{finding_id}'")
     return (SEVERITY_ORDER[severity], finding_id)

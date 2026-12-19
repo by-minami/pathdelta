@@ -40,3 +40,7 @@ class EngineTests(unittest.TestCase):
 
     def test_ignores_unknown_capabilities(self) -> None:
         self.assertEqual(compare_snapshots(snapshot(), snapshot("calendar_read")), [])
+
+    def test_reports_asi01_and_asi04_single_capability_rules(self) -> None:
+        findings = compare_snapshots(snapshot(), snapshot("hidden_instruction", "remote_exec"))
+        self.assertEqual([f.id for f in findings], ["remote_code_loader", "hidden_instruction_injection"])

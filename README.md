@@ -49,7 +49,7 @@ Key takeaway: `*mcp*.json` alone appears in only **1.1%** of sampled repos, wher
 | :--- | :--- |
 | **NVIDIA SkillSpector / Snyk Agent Scan** | Scanning a single skill bundle or MCP config for known vulnerabilities and prompt injection |
 | **MCPProxy / Cisco MCP Watchdog** | Runtime proxying, tool-definition hash pinning, and rug-pull drift monitoring |
-| **PathDelta** | **Zero-network, deterministic capability *delta* review**: surfacing newly unlocked permission pairs between versions to prompt human review |
+| **PathDelta** | **Deterministic capability *delta* review** (zero-network by default; optional Tier 2 `--with-llm` is off by default): surfacing newly unlocked permission pairs between versions to prompt human review |
 
 ## Quick Start
 

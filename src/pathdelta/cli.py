@@ -83,14 +83,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             }
 
         if args.format == "json":
-            output = render_json(before, after, findings)
-            if triage_results is not None:
-                import json as _json
-                data = _json.loads(output)
-                for item in data["new_attack_paths"]:
-                    if item["id"] in triage_results:
-                        item["triage"] = triage_results[item["id"]]
-                output = _json.dumps(data, indent=2)
+            output = render_json(before, after, findings, triage_results=triage_results)
         else:
             use_color = (not args.output) and sys.stdout.isatty() and not os.environ.get("NO_COLOR")
             output = render_text(findings, color=use_color)
