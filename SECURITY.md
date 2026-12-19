@@ -4,7 +4,7 @@
 
 Please **do not open a public issue** for security vulnerabilities.
 
-Use GitHub Private Vulnerability Reporting: [Report a vulnerability](https://github.com/by-minami/pathdelta/security/advisories/new) (available once the repository is public).
+Use GitHub Private Vulnerability Reporting: [Report a vulnerability](https://github.com/by-minami/pathdelta/security/advisories/new).
 
 Helpful details to include:
 - Affected command or module, and version/commit
