@@ -9,12 +9,12 @@ Agent skills change over time. PathDelta diffs two versions and reports only the
 
 - **Delta only:** ignores issues that already existed before the update.
 - **Safe by default:** reads plain text and Python AST, never executes target code, zero dependencies.
-- **Optional intent check:** `--with-ollama` flags mismatches between the skill's stated purpose and its new capabilities.
+- **Optional intent check:** `--with-llm` flags mismatches between the skill's stated purpose and its new capabilities.
 
 ![PathDelta CLI Demo](docs/demo.svg)
 
 - **New to Agent Skills?** Read **[`docs/SKILL_BASICS.md`](docs/SKILL_BASICS.md)** (structure, provider differences, real-world patterns, and indirect prompt injection risks).
-- **Threat taxonomy & honest coverage (OWASP ASI 2026 / 2026 arXiv papers):** **[`docs/THREAT_COVERAGE.md`](docs/THREAT_COVERAGE.md)**.
+- **Threat taxonomy & coverage (OWASP ASI 2026 / 2026 arXiv papers):** **[`docs/THREAT_COVERAGE.md`](docs/THREAT_COVERAGE.md)**.
 - **Empirical survey (`n = 370` public GitHub repos, 95% Wilson CIs):** **[`research/REPORT.md`](research/REPORT.md)** and **[`research/PROTOCOL.md`](research/PROTOCOL.md)**.
 
 ```mermaid
@@ -23,7 +23,7 @@ flowchart LR
     B["Skill after\n(SKILL.md / scripts / mcp.json)"] --> C
     C --> D["engine.py + rules.py\n(deterministic delta rules)"]
     D --> E["CLI Review Prompt\n(text / JSON)"]
-    D -.->|--with-ollama\n(optional, off by default)| F["Tier 2: triage.py\n(local Decision Model, no tools)"]
+    D -.->|--with-llm\n(optional, off by default)| F["Tier 2: triage.py\n(OpenAI-compatible LLM, no tools)"]
     F --> E
 ```
 
@@ -143,17 +143,17 @@ pathdelta compare-mcp examples/mcp_before.json examples/mcp_after.json
 ### 3. Real-World Validation Summary
 - Across **55 unseen public GitHub skills** (`n = 15` + `n = 40`), iterative filtering reduced false-positive alerts from **9 / 40 (22.5%) -> 1 / 40 (2.5%)** (0 confirmed malicious samples).
 - Optional **Tier 2 local triage** (example run: `qwen2.5:3b` on RTX 3050 6GB; CPU/GPU & model-agnostic) improved intent-vs-capability accuracy from **60% (FPR 80%) -> 100% (FPR 0%)** on `n = 10`, and defended **6 / 6** adversarial prompt-injection stress tests.
-- Full methodology, failure patterns, why regex plays whack-a-mole, and caveats are documented in **[`research/EVAL_NOTES.md`](research/EVAL_NOTES.md)**.
+- Full methodology, failure patterns, and caveats are documented in **[`research/EVAL_NOTES.md`](research/EVAL_NOTES.md)**.
 
-## Honest Limitations
+## Limitations
 
-- **Partial taxonomy coverage (6 rules)**: See [`docs/THREAT_COVERAGE.md`](docs/THREAT_COVERAGE.md) for the exact mapping against OWASP ASI Top 10 (2026) and 2026 arXiv studies (`ASI01`–`ASI05` partially covered; `ASI06`–`ASI10` out of scope).
-- **Python AST scope**: `py_ast.py` tracks intra-scope secret flows (`env` + sensitive `open()`/`Path.read_text()`) for `.py` files only; JS/TS and Shell still rely on regex heuristics.
-- **No automatic intent proof**: Tier 2 `--with-ollama` is advisory only and can still be bypassed by sufficiently clever phrasing or obfuscation.
-- **Indirect Prompt Injection**: Tier 1 reads files strictly as plain text and is not vulnerable to prompt injection; Tier 2 isolates inputs with zero tools and strict JSON output parsing.
+- **Partial taxonomy coverage (6 rules):** See [`docs/THREAT_COVERAGE.md`](docs/THREAT_COVERAGE.md) for the mapping against OWASP ASI Top 10 (2026) and 2026 arXiv studies (`ASI01`–`ASI05` partially covered; `ASI06`–`ASI10` out of scope).
+- **Python AST scope:** `py_ast.py` tracks intra-scope secret flows (`env` + sensitive `open()`/`Path.read_text()`) for `.py` files only; JS/TS and Shell still rely on regex heuristics.
+- **No automatic intent proof:** Tier 2 `--with-llm` is advisory only and can still be bypassed by sufficiently clever phrasing or obfuscation.
+- **Indirect Prompt Injection:** Tier 1 reads files strictly as plain text and is not vulnerable to prompt injection; Tier 2 isolates inputs with zero tools and strict JSON output parsing.
 
 ## Contributing, Security & License
 
-- **Contributing**: See [`CONTRIBUTING.md`](CONTRIBUTING.md).
-- **Security Policy**: See [`SECURITY.md`](SECURITY.md).
-- **License**: Released under the [MIT License](LICENSE).
+- **Contributing:** See [`CONTRIBUTING.md`](CONTRIBUTING.md).
+- **Security Policy:** See [`SECURITY.md`](SECURITY.md).
+- **License:** Released under the [MIT License](LICENSE).
