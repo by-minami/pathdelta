@@ -1,0 +1,192 @@
+[
+  {
+    "idx": 1,
+    "repo": "slowmist/misttrack-skills",
+    "stars": 38,
+    "type": "scripts",
+    "files_scanned": 9,
+    "desc": "使用 MistTrack OpenAPI 进行加密货币地址风险分析、AML 合规检测和交易追踪。MistTrack 是由 SlowMist 开发的反洗钱追踪工具，支持 BTC、ETH、TRX、BNB 等主流链上地址与交易的风险评分、标签查询",
+    "capabilities": [
+      {
+        "id": "credential_read",
+        "evidence": "scripts/address_investigation.py:281: api_key = os.environ.get(\"MISTTRACK_API_KEY\") or args.api_key"
+      },
+      {
+        "id": "network_write",
+        "evidence": "scripts/address_investigation.py:37: response = requests.get(f\"{BASE_URL}/{endpoint}\", params=params"
+      }
+    ],
+    "findings_from_empty": [
+      "credential_exfiltration"
+    ]
+  },
+  {
+    "idx": 2,
+    "repo": "makermate/claw3d-skill",
+    "stars": 65,
+    "type": "scripts",
+    "files_scanned": 1,
+    "desc": "(no SKILL.md)",
+    "capabilities": [],
+    "findings_from_empty": []
+  },
+  {
+    "idx": 3,
+    "repo": "erma0/js-reverse-skill",
+    "stars": 101,
+    "type": "scripts",
+    "files_scanned": 1,
+    "desc": "(no SKILL.md)",
+    "capabilities": [],
+    "findings_from_empty": []
+  },
+  {
+    "idx": 4,
+    "repo": "wrsmith108/plan-review-skill",
+    "stars": 17,
+    "type": "scripts",
+    "files_scanned": 3,
+    "desc": "\"Multi-perspective plan review with VP Product, VP Engineering, and VP Design. Use when reviewing implementation plans, ",
+    "capabilities": [
+      {
+        "id": "untrusted_input",
+        "evidence": "agent-prompt.md:210: event, never after any `await` downstream of it. Example: a payment-webhook"
+      }
+    ],
+    "findings_from_empty": []
+  },
+  {
+    "idx": 5,
+    "repo": "FuntionalFrost/python-ai-lab",
+    "stars": 0,
+    "type": "scripts",
+    "files_scanned": 0,
+    "desc": "(no SKILL.md)",
+    "capabilities": [],
+    "findings_from_empty": []
+  },
+  {
+    "idx": 6,
+    "repo": "abhigyan6/tri-agent-orchestrator",
+    "stars": 82,
+    "type": "scripts",
+    "files_scanned": 3,
+    "desc": "Coordinate complex engineering workflows across Google Antigravity (agy), Anthropic Claude Code (claude), and OpenAI Cod",
+    "capabilities": [
+      {
+        "id": "repository_write",
+        "evidence": "init-repo.sh:46: git push -u origin main"
+      }
+    ],
+    "findings_from_empty": []
+  },
+  {
+    "idx": 7,
+    "repo": "maverickgao8848/mav-slide-craft-skill",
+    "stars": 47,
+    "type": "scripts",
+    "files_scanned": 0,
+    "desc": "(no SKILL.md)",
+    "capabilities": [],
+    "findings_from_empty": []
+  },
+  {
+    "idx": 8,
+    "repo": "dososo/blcaptain-style-skill",
+    "stars": 195,
+    "type": "scripts",
+    "files_scanned": 12,
+    "desc": "(no SKILL.md)",
+    "capabilities": [
+      {
+        "id": "shell_execute",
+        "evidence": "scripts/font-environment-gate.mjs:2: import { spawnSync } from \"node:child_process\";"
+      }
+    ],
+    "findings_from_empty": []
+  },
+  {
+    "idx": 9,
+    "repo": "liangdabiao/ecom-details-image",
+    "stars": 2120,
+    "type": "scripts",
+    "files_scanned": 0,
+    "desc": "(no SKILL.md)",
+    "capabilities": [],
+    "findings_from_empty": []
+  },
+  {
+    "idx": 10,
+    "repo": "AsakawaTX/pixel-previs",
+    "stars": 61,
+    "type": "scripts",
+    "files_scanned": 5,
+    "desc": "像素风镜头预演（previs）生成器。用户用文字描述想要的分镜、运镜或一段镜头序列时，或者丢来一段视频想拉片复刻它的分镜运镜时使用。输出统一风格的像素预演视频（MP4/GIF）和每个镜头的中英文提示词，可直接作为 AI 视频生成的运镜参考。",
+    "capabilities": [
+      {
+        "id": "shell_execute",
+        "evidence": "analyze.js:9: const fs = require('fs'), path = require('path'), { spawnSync } = require('child"
+      }
+    ],
+    "findings_from_empty": []
+  },
+  {
+    "idx": 11,
+    "repo": "jiahao-shao1/openclaw-skill-munger-observer",
+    "stars": 7,
+    "type": "md_only",
+    "files_scanned": 2,
+    "desc": "Daily wisdom review applying Charlie Munger's mental models to your work and thinking. Use when asked to review decision",
+    "capabilities": [],
+    "findings_from_empty": []
+  },
+  {
+    "idx": 12,
+    "repo": "HuHana77/redthread",
+    "stars": 7,
+    "type": "md_only",
+    "files_scanned": 6,
+    "desc": "Create or revise a finished 3:4 vertical red-thread dual-scene portrait collage from one user-supplied photo. Use for th",
+    "capabilities": [],
+    "findings_from_empty": []
+  },
+  {
+    "idx": 13,
+    "repo": "team-gguk/gguk-wiki",
+    "stars": 1,
+    "type": "md_only",
+    "files_scanned": 1,
+    "desc": "GGUK의 정책, 결정, 기획 의도, 플랫폼 간 계약, 미결 사항, 액션 아이템, 다른 플랫폼(Node, Android, iOS) 구현을 물을 때 쓴다. 위키의 default 브랜치를 읽고, 구현을 묻거나 대조를 요",
+    "capabilities": [],
+    "findings_from_empty": []
+  },
+  {
+    "idx": 14,
+    "repo": "reblocke/VBG_interpreter",
+    "stars": 0,
+    "type": "md_only",
+    "files_scanned": 1,
+    "desc": "Use when behavior, setup, validation, public wording, data provenance, or workflow commands change and repository docume",
+    "capabilities": [],
+    "findings_from_empty": []
+  },
+  {
+    "idx": 15,
+    "repo": "ercan-er/htmx-claude-skill",
+    "stars": 21,
+    "type": "md_only",
+    "files_scanned": 5,
+    "desc": "(no description field)",
+    "capabilities": [
+      {
+        "id": "network_write",
+        "evidence": "README.md:130: fetch(\"/todos\")"
+      },
+      {
+        "id": "untrusted_input",
+        "evidence": "ENTERPRISE.SKILL.md:119: const validation = await validateTodo(req.body);"
+      }
+    ],
+    "findings_from_empty": []
+  }
+]

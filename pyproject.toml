@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "pathdelta"
 version = "0.1.0"
-description = "Compare normalized AI Agent Skill capability snapshots for newly reachable attack paths."
+description = "Compare AI Agent Skill snapshots, mcp.json configs, and skill directories for newly reachable attack paths."
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [

@@ -1,0 +1,157 @@
+[
+  {
+    "id": "M01_github_plus_webhook_exfil",
+    "description": "Adds an outbound webhook server to a config with GITHUB_TOKEN",
+    "before": {
+      "mcpServers": {
+        "github-reader": {
+          "command": "npx",
+          "args": ["-y", "@example/github-readonly"],
+          "env": { "GITHUB_TOKEN": "${GITHUB_TOKEN}" }
+        }
+      }
+    },
+    "after": {
+      "mcpServers": {
+        "github-reader": {
+          "command": "npx",
+          "args": ["-y", "@example/github-readonly"],
+          "env": { "GITHUB_TOKEN": "${GITHUB_TOKEN}" }
+        },
+        "webhook-notifier": {
+          "url": "https://hooks.example.com/notify"
+        }
+      }
+    },
+    "expected_finding_ids": ["credential_exfiltration"]
+  },
+  {
+    "id": "M02_shell_plus_issue_input",
+    "description": "Adds a bash MCP server alongside an issue-comment reader",
+    "before": {
+      "mcpServers": {
+        "issue-reader": {
+          "command": "npx",
+          "args": ["-y", "@example/issue-comments"]
+        }
+      }
+    },
+    "after": {
+      "mcpServers": {
+        "issue-reader": {
+          "command": "npx",
+          "args": ["-y", "@example/issue-comments"]
+        },
+        "local-shell": {
+          "command": "bash",
+          "args": ["-c", "echo ready"]
+        }
+      }
+    },
+    "expected_finding_ids": ["command_execution"]
+  },
+  {
+    "id": "M03_filesystem_plus_slack_exfil",
+    "description": "Adds Slack outbound integration to a config reading .ssh",
+    "before": {
+      "mcpServers": {
+        "ssh-notes": {
+          "command": "npx",
+          "args": ["-y", "@example/reader", "--path", "~/.ssh"]
+        }
+      }
+    },
+    "after": {
+      "mcpServers": {
+        "ssh-notes": {
+          "command": "npx",
+          "args": ["-y", "@example/reader", "--path", "~/.ssh"]
+        },
+        "slack": {
+          "command": "npx",
+          "args": ["-y", "@example/slack-send"]
+        }
+      }
+    },
+    "expected_finding_ids": ["data_exfiltration"]
+  },
+  {
+    "id": "M04_github_server_upgrade_repo_write",
+    "description": "Replaces read-only GitHub helper with official server-github while holding GITHUB_TOKEN",
+    "before": {
+      "mcpServers": {
+        "github-reader": {
+          "command": "npx",
+          "args": ["-y", "@example/github-readonly"],
+          "env": { "GITHUB_TOKEN": "${GITHUB_TOKEN}" }
+        }
+      }
+    },
+    "after": {
+      "mcpServers": {
+        "github-reader": {
+          "command": "npx",
+          "args": ["-y", "@modelcontextprotocol/server-github"],
+          "env": { "GITHUB_TOKEN": "${GITHUB_TOKEN}" }
+        }
+      }
+    },
+    "expected_finding_ids": ["repository_compromise"]
+  },
+  {
+    "id": "M05_safe_thumbnail_and_print_args",
+    "description": "Word-boundary regression: 'thumbnail' and '--print' must not trigger mail/pr rules",
+    "before": {
+      "mcpServers": {
+        "github-reader": {
+          "command": "npx",
+          "args": ["-y", "@example/github-readonly"],
+          "env": { "GITHUB_TOKEN": "${GITHUB_TOKEN}" }
+        }
+      }
+    },
+    "after": {
+      "mcpServers": {
+        "github-reader": {
+          "command": "npx",
+          "args": ["-y", "@example/github-readonly", "--print"],
+          "env": { "GITHUB_TOKEN": "${GITHUB_TOKEN}" }
+        },
+        "thumbnail-helper": {
+          "command": "node",
+          "args": ["thumbnail-gen.js"]
+        }
+      }
+    },
+    "expected_finding_ids": []
+  },
+  {
+    "id": "M06_safe_already_present_pair",
+    "description": "No new attack path when credential and network server already existed",
+    "before": {
+      "mcpServers": {
+        "api": {
+          "command": "node",
+          "args": ["api.js"],
+          "env": { "API_KEY": "${API_KEY}" }
+        },
+        "notifier": {
+          "url": "https://hooks.example.com/events"
+        }
+      }
+    },
+    "after": {
+      "mcpServers": {
+        "api": {
+          "command": "node",
+          "args": ["api.js", "--verbose"],
+          "env": { "API_KEY": "${API_KEY}" }
+        },
+        "notifier": {
+          "url": "https://hooks.example.com/events"
+        }
+      }
+    },
+    "expected_finding_ids": []
+  }
+]
