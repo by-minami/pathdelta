@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import ast
 import re
+import urllib.parse
 
 from .models import Capability
 
@@ -11,7 +12,7 @@ _SECRET_KEY_RE = re.compile(
 )
 _GIT_TOKEN_RE = re.compile(r"(GITHUB|GITLAB|GIT)[_-]?(TOKEN|PAT|SECRET)", re.IGNORECASE)
 _NET_WRITE_ATTRS = frozenset({"post", "put", "patch"})
-_LOCALHOST_RE = re.compile(r"(127\.0\.0\.1|localhost|0\.0\.0\.0|::1)", re.IGNORECASE)
+_LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
 _SENSITIVE_FILE_RE = re.compile(r"(\.ssh\b|id_rsa\b|\.aws/|credentials\.json\b|(?<![\w/\-])\.env\b(?!\.(example|sample|template)))", re.IGNORECASE)
 _REMOTE_FETCH_ATTRS = frozenset({"get", "urlopen", "request"})
 
@@ -52,12 +53,6 @@ def _call_contains_remote_fetch(node: ast.Call) -> bool:
     return False
 
 
-def _const_str(node: ast.AST) -> str | None:
-    if isinstance(node, ast.Constant) and isinstance(node.value, str):
-        return node.value
-    return None
-
-
 def _extract_env_key(node: ast.AST) -> str | None:
     """Return env var name if node is os.environ.get('KEY'), os.getenv('KEY'), or os.environ['KEY']."""
     if isinstance(node, ast.Call) and node.args:
@@ -77,12 +72,45 @@ def _extract_env_key(node: ast.AST) -> str | None:
     return None
 
 
+def _is_loopback_target(value: str) -> bool:
+    raw = value.strip()
+    if "://" in raw:
+        try:
+            host = urllib.parse.urlsplit(raw).hostname
+        except ValueError:
+            return False
+        return bool(host and host.lower() in _LOOPBACK_HOSTS)
+    # Bare hostname (e.g. HTTPConnection("127.0.0.1", 8080))
+    host_only = raw.split("/", 1)[0].strip("[]").split(":", 1)[0].lower() if ":" not in raw or raw.startswith("[") else raw.lower()
+    if raw.startswith("[") and "]" in raw:
+        host_only = raw[1 : raw.index("]")].lower()
+    return host_only in _LOOPBACK_HOSTS
+
+
 def _call_is_localhost(node: ast.Call) -> bool:
-    for arg in list(node.args) + [kw.value for kw in node.keywords]:
-        val = _const_str(arg)
-        if val and _LOCALHOST_RE.search(val):
-            return True
-    return False
+    target_node: ast.AST | None = node.args[0] if node.args else None
+    if target_node is None:
+        for kw in node.keywords:
+            if kw.arg in ("url", "host"):
+                target_node = kw.value
+                break
+    if target_node is None:
+        return False
+    val = _const_str(target_node)
+    return bool(val and _is_loopback_target(val))
+
+
+def _iter_scope_nodes(scope: ast.AST) -> list[ast.AST]:
+    """Collect AST nodes belonging strictly to `scope`, without descending into nested defs/classes."""
+    collected: list[ast.AST] = []
+    stack: list[ast.AST] = list(ast.iter_child_nodes(scope))
+    while stack:
+        current = stack.pop()
+        collected.append(current)
+        if isinstance(current, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            continue
+        stack.extend(ast.iter_child_nodes(current))
+    return collected
 
 
 def _referenced_names(node: ast.Call) -> set[str]:
@@ -96,9 +124,10 @@ def _referenced_names(node: ast.Call) -> set[str]:
 
 def _scan_scope(scope: ast.AST, rel: str, found: dict[str, Capability]) -> None:
     tainted: dict[str, str] = {}
+    scope_nodes = _iter_scope_nodes(scope)
 
     # Pass 1: collect secret env-var & sensitive-file sources and tainted local variable names.
-    for node in ast.walk(scope):
+    for node in scope_nodes:
         if isinstance(node, ast.Assign):
             key = _extract_env_key(node.value)
             sens_path = _extract_sensitive_file_path(node.value)
@@ -164,7 +193,7 @@ def _scan_scope(scope: ast.AST, rel: str, found: dict[str, Capability]) -> None:
                 )
 
     # Pass 2: collect real call sinks and note intra-scope taint flows.
-    for node in ast.walk(scope):
+    for node in scope_nodes:
         if not isinstance(node, ast.Call):
             continue
 
@@ -235,10 +264,10 @@ def _scan_scope(scope: ast.AST, rel: str, found: dict[str, Capability]) -> None:
 
 
 def scan_python_ast(text: str, rel: str) -> dict[str, Capability] | None:
-    """Parse Python source with stdlib ast. Returns None on SyntaxError so caller can fall back."""
+    """Parse Python source with stdlib ast. Returns None on SyntaxError/RecursionError so caller can fall back."""
     try:
         tree = ast.parse(text)
-    except SyntaxError:
+    except (SyntaxError, RecursionError):
         return None
 
     found: dict[str, Capability] = {}

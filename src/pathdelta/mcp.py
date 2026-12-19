@@ -98,11 +98,16 @@ def parse_mcp_config(data: Any, *, skill_id: str = "mcp-config", version: str = 
     return Snapshot(skill_id=skill_id, version=version, capabilities=capabilities)
 
 
+MAX_MCP_BYTES = 2 * 1024 * 1024
+
+
 def load_mcp_snapshot(path: str | Path, *, version_label: str) -> Snapshot:
     file_path = Path(path)
     try:
+        if file_path.stat().st_size > MAX_MCP_BYTES:
+            raise PathDeltaError(f"MCP config file '{file_path}' exceeds {MAX_MCP_BYTES} bytes.")
         raw = file_path.read_text(encoding="utf-8")
-    except OSError as exc:
+    except (OSError, UnicodeDecodeError) as exc:
         raise PathDeltaError(f"Could not read MCP config file '{file_path}': {exc}") from exc
 
     try:
