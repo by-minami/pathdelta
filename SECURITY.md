@@ -1,18 +1,37 @@
 # Security Policy
 
+This repository is not part of a bug bounty program.
+
+## Supported Versions
+
+| Version | Supported |
+| :--- | :--- |
+| `0.1.x` (`main`) | Yes (best effort) |
+| Older snapshots | No |
+
 ## Reporting a Vulnerability
 
-If you discover a security vulnerability in `pathdelta`, **please do not open a public issue**.
+Please **do not open a public issue** for security vulnerabilities.
 
-Instead, use GitHub's **Private Vulnerability Reporting** feature on this repository (Security tab -> Report a vulnerability).
+Use GitHub Private Vulnerability Reporting: [Report a vulnerability](https://github.com/by-minami/pathdelta/security/advisories/new) (enabled once the repository is public).
 
-Include:
-- Affected command / module (`compare`, `compare-mcp`, `compare-dir`, `py_ast.py`, or `triage.py`)
-- Minimal reproduction steps or fixture files
-- Expected vs. actual behavior
+Please include:
+- The affected command or module, plus version/commit hash
+- OS and Python version (if relevant)
+- Minimal anonymized reproduction steps (never attach real credentials or secrets)
+- Impact: what an attacker can control or obtain
 
-## Security Design Notes
+This is a solo-maintained project. Reports are handled on a best-effort basis, with an initial acknowledgment target of **7 days**.
 
-- **Tier 1 (`io.py`, `mcp.py`, `scanner.py`, `py_ast.py`)** reads target files strictly as plain text and **never executes** untrusted scripts.
-- **Secret handling**: Raw hardcoded secret values and `mcp.json` environment values are masked rather than emitted into evidence strings.
-- **Tier 2 (`triage.py`, `--with-llm` / alias `--with-ollama`)** is **off by default**, defaults to loopback Ollama (`http://127.0.0.1:11434/v1/chat/completions`), grants the model zero tool permissions, JSON-encodes untrusted inputs to avoid delimiter escape, blocks HTTP redirects, caps response size (64 KiB), strips ANSI/control characters from output, and refuses to send `PATHDELTA_LLM_API_KEY` over plain HTTP to non-loopback hosts. It is advisory triage only, never an automated security boundary.
+## Scope
+
+### In Scope
+- Arbitrary code execution or unintended file access while scanning untrusted skill directories
+- Secret value leakage into CLI output, JSON reports, or evidence strings
+- Path traversal or symlink escape outside the target skill directory
+- Handling bugs in `triage.py` that bypass `unknown` fallback or break JSON validation
+
+### Out of Scope
+- Known heuristic limits of regex matching or intra-scope Python AST analysis (false positives / false negatives)
+- Advisory misclassification by an external or local LLM when `--with-llm` is enabled
+- Security issues inside third-party skills being scanned by `pathdelta`
