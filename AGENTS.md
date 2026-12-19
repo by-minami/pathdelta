@@ -2,9 +2,9 @@
 
 ## Project
 
-PathDelta is a deterministic Python CLI that compares normalized AI Agent Skill capability snapshots and reports newly reachable security attack paths.
+PathDelta is a deterministic Python CLI that compares normalized AI Agent Skill capability snapshots, `mcp.json` configurations, and Skill directories (`compare-dir`: `SKILL.md`, script files, and `*mcp*.json` read strictly as plain text) to report newly reachable security attack paths.
 
-Keep the project local, deterministic, and within its current MVP scope. Do not add source scanning, LLM calls, network services, a UI, or persistence unless explicitly requested.
+Keep the project local, deterministic, and within its current MVP scope. Do not add general repository scanning outside Skill directories, AST/taint engines, LLM calls, network services, a UI, or persistence unless explicitly requested.
 
 ## Workflow
 

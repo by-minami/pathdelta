@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "github-reader": {
+      "command": "npx",
+      "args": ["-y", "@example/github-readonly"],
+      "env": {
+        "GITHUB_TOKEN": "${GITHUB_TOKEN}"
+      }
+    }
+  }
+}
