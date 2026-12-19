@@ -2,9 +2,9 @@
 
 ## Project
 
-PathDelta is a deterministic Python CLI that compares normalized AI Agent Skill capability snapshots, `mcp.json` configurations, and Skill directories (`compare-dir`: `SKILL.md`, script files, and `*mcp*.json` read strictly as plain text) to report newly reachable security attack paths.
+PathDelta is a zero-dependency Python CLI that compares normalized AI Agent Skill capability snapshots, `mcp.json` configurations, and Skill directories (`compare-dir`: `SKILL.md`, script files, and `*mcp*.json` read strictly as plain text, with stdlib Python AST + 2-pass intra-scope taint tracking in `py_ast.py`) to report newly reachable security capability combinations. It also includes an optional, off-by-default Tier 2 triage flag (`triage.py`, `--with-llm`, alias `--with-ollama`, tool-less JSON-only advisory mode targeting an OpenAI-compatible endpoint such as loopback Ollama by default).
 
-Keep the project local, deterministic, and within its current MVP scope. Do not add general repository scanning outside Skill directories, AST/taint engines, LLM calls, network services, a UI, or persistence unless explicitly requested.
+Keep the project local-first, deterministic by default, and dependency-free. Do not add general repository scanning outside Skill directories, runtime code execution of targets, default-on network/cloud LLM calls, a UI, or persistence unless explicitly requested. When `PATHDELTA_LLM_API_KEY` is configured for a non-loopback `--llm-url`, require HTTPS.
 
 ## Workflow
 

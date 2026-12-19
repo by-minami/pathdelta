@@ -7,6 +7,9 @@ from typing import Any
 from .models import Capability, Finding, Snapshot
 
 
+MAX_SNAPSHOT_BYTES = 2 * 1024 * 1024
+
+
 class PathDeltaError(Exception):
     """Expected user-facing error."""
 
@@ -26,8 +29,10 @@ class SnapshotValidationError(PathDeltaError):
 def load_snapshot(path: str | Path) -> Snapshot:
     snapshot_path = Path(path)
     try:
+        if snapshot_path.stat().st_size > MAX_SNAPSHOT_BYTES:
+            raise FileReadError(f"snapshot file exceeds {MAX_SNAPSHOT_BYTES} bytes: {snapshot_path}")
         raw = snapshot_path.read_text(encoding="utf-8")
-    except OSError as exc:
+    except (OSError, UnicodeDecodeError) as exc:
         raise FileReadError(f"could not read file: {snapshot_path}") from exc
 
     try:
@@ -65,12 +70,19 @@ def parse_snapshot(data: Any) -> Snapshot:
         if not isinstance(item["id"], str):
             raise SnapshotValidationError(f"capability at index {index} field 'id' must be a string")
 
+        source = item.get("source")
+        if source is not None and not isinstance(source, str):
+            raise SnapshotValidationError(f"capability at index {index} field 'source' must be a string")
+        evidence = item.get("evidence")
+        if evidence is not None and not isinstance(evidence, str):
+            raise SnapshotValidationError(f"capability at index {index} field 'evidence' must be a string")
+
         capability_id = item["id"]
         if capability_id not in capabilities_by_id:
             capabilities_by_id[capability_id] = Capability(
                 id=capability_id,
-                source=item.get("source") if isinstance(item.get("source"), str) else None,
-                evidence=item.get("evidence") if isinstance(item.get("evidence"), str) else None,
+                source=source,
+                evidence=evidence,
             )
 
     return Snapshot(
@@ -80,21 +92,26 @@ def parse_snapshot(data: Any) -> Snapshot:
     )
 
 
-def render_text(findings: list[Finding]) -> str:
+def _paint(text: str, code: str, enabled: bool) -> str:
+    return f"\033[{code}m{text}\033[0m" if enabled else text
+
+
+def render_text(findings: list[Finding], *, color: bool = False) -> str:
     count = len(findings)
     if count == 0:
-        return "PathDelta: no newly reachable attack paths found."
+        return _paint("[Δ] PathDelta: 0 new paths. All quiet on the skill front.", "32", color)
 
     noun = "path" if count == 1 else "paths"
-    lines = [f"PathDelta: {count} newly reachable attack {noun} found.", ""]
+    lines = [_paint(f"[Δ] PathDelta: {count} newly reachable attack {noun} found.", "1", color), ""]
     for index, finding in enumerate(findings, start=1):
+        sev_code = "1;31" if finding.severity == "critical" else "1;33" if finding.severity == "high" else "1;36"
         lines.extend(
             [
-                f"{index}. {finding.name} [{finding.severity}]",
+                _paint(f"{index}. {finding.name} [{finding.severity}]", sev_code, color),
                 f"   Rule: {' + '.join(finding.required_capabilities)}",
-                f"   Newly introduced: {', '.join(finding.newly_introduced_capabilities)}",
-                f"   Explanation: {finding.explanation}",
-                "   Review: Confirm this new capability pair matches the skill's stated purpose (intended vs. risky).",
+                _paint(f"   Newly introduced: {', '.join(finding.newly_introduced_capabilities)}", "35", color),
+                _paint(f"   Explanation: {finding.explanation}", "90", color),
+                _paint("   Review: Confirm this new capability pair matches the skill's stated purpose (intended vs. risky).", "36", color),
             ]
         )
         if index != count:
@@ -103,7 +120,27 @@ def render_text(findings: list[Finding]) -> str:
     return "\n".join(lines)
 
 
-def render_json(before: Snapshot, after: Snapshot, findings: list[Finding]) -> str:
+def render_json(
+    before: Snapshot,
+    after: Snapshot,
+    findings: list[Finding],
+    *,
+    triage_results: dict[str, dict[str, str]] | None = None,
+) -> str:
+    paths_payload = []
+    for finding in findings:
+        entry: dict[str, Any] = {
+            "id": finding.id,
+            "name": finding.name,
+            "severity": finding.severity,
+            "required_capabilities": list(finding.required_capabilities),
+            "newly_introduced_capabilities": list(finding.newly_introduced_capabilities),
+            "explanation": finding.explanation,
+        }
+        if triage_results is not None and finding.id in triage_results:
+            entry["triage"] = triage_results[finding.id]
+        paths_payload.append(entry)
+
     payload = {
         "before": {
             "skill_id": before.skill_id,
@@ -113,20 +150,13 @@ def render_json(before: Snapshot, after: Snapshot, findings: list[Finding]) -> s
             "skill_id": after.skill_id,
             "version": after.version,
         },
-        "new_attack_paths": [
-            {
-                "id": finding.id,
-                "name": finding.name,
-                "severity": finding.severity,
-                "required_capabilities": list(finding.required_capabilities),
-                "newly_introduced_capabilities": list(finding.newly_introduced_capabilities),
-                "explanation": finding.explanation,
-            }
-            for finding in findings
-        ],
+        "new_attack_paths": paths_payload,
     }
     return json.dumps(payload, indent=2)
 
 
 def write_output(path: str | Path, content: str) -> None:
-    Path(path).write_text(content + "\n", encoding="utf-8")
+    try:
+        Path(path).write_text(content + "\n", encoding="utf-8")
+    except OSError as exc:
+        raise PathDeltaError(f"could not write output file '{path}': {exc}") from exc

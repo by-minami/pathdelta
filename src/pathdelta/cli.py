@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from collections.abc import Sequence
 
@@ -8,6 +9,7 @@ from .engine import compare_snapshots
 from .io import PathDeltaError, load_snapshot, render_json, render_text, write_output
 from .mcp import load_mcp_snapshot
 from .scanner import scan_skill_dir
+from .triage import DEFAULT_LLM_URL, DEFAULT_MODEL, extract_stated_purpose, triage_finding
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -31,6 +33,25 @@ def build_parser() -> argparse.ArgumentParser:
     compare_dir.add_argument("after")
     compare_dir.add_argument("--format", default="text", choices=("text", "json"))
     compare_dir.add_argument("--output")
+    compare_dir.add_argument(
+        "--with-llm",
+        "--with-ollama",
+        dest="with_llm",
+        action="store_true",
+        help="run optional Tier 2 intent-vs-capability triage via an OpenAI-compatible endpoint (off by default)",
+    )
+    compare_dir.add_argument(
+        "--llm-model",
+        "--ollama-model",
+        dest="llm_model",
+        default=DEFAULT_MODEL,
+        help=f"model name for Tier 2 triage (default: {DEFAULT_MODEL})",
+    )
+    compare_dir.add_argument(
+        "--llm-url",
+        default=DEFAULT_LLM_URL,
+        help=f"OpenAI-compatible chat completions URL (default: {DEFAULT_LLM_URL}; works with Ollama, vLLM, LM Studio, llama.cpp)",
+    )
 
     return parser
 
@@ -53,7 +74,25 @@ def main(argv: Sequence[str] | None = None) -> int:
             before = load_snapshot(args.before)
             after = load_snapshot(args.after)
         findings = compare_snapshots(before, after)
-        output = render_json(before, after, findings) if args.format == "json" else render_text(findings)
+        triage_results: dict[str, dict[str, str]] | None = None
+        if args.command == "compare-dir" and args.with_llm and findings:
+            purpose = extract_stated_purpose(args.after)
+            triage_results = {
+                f.id: triage_finding(purpose, f, after, model=args.llm_model, endpoint=args.llm_url)
+                for f in findings
+            }
+
+        if args.format == "json":
+            output = render_json(before, after, findings, triage_results=triage_results)
+        else:
+            use_color = (not args.output) and sys.stdout.isatty() and not os.environ.get("NO_COLOR")
+            output = render_text(findings, color=use_color)
+            if triage_results is not None:
+                extra = ["", "Tier 2 Local Triage (advisory only, not an auto-block):"]
+                for f in findings:
+                    tr = triage_results[f.id]
+                    extra.append(f"  - {f.id}: {tr['verdict']} ({tr['reason']})")
+                output = output + "\n" + "\n".join(extra)
 
         if args.output:
             write_output(args.output, output)

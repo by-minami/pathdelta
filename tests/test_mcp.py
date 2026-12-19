@@ -8,7 +8,7 @@ from pathlib import Path
 
 from pathdelta.cli import main
 from pathdelta.io import PathDeltaError, render_json
-from pathdelta.mcp import parse_mcp_config
+from pathdelta.mcp import load_mcp_snapshot, parse_mcp_config
 
 
 class McpTests(unittest.TestCase):
@@ -91,3 +91,12 @@ class McpTests(unittest.TestCase):
             code = main(["compare-mcp", str(before), str(after)])
         self.assertEqual(code, 0)
         self.assertIn("Credential Exfiltration", stdout.getvalue())
+
+    def test_load_mcp_snapshot_rejects_invalid_utf8(self) -> None:
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = Path(tmp) / "mcp.json"
+            bad.write_bytes(b"\xff\xfe\x00\x00")
+            with self.assertRaises(PathDeltaError):
+                load_mcp_snapshot(bad, version_label="after")

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="390" viewBox="0 0 880 390" role="img" aria-label="PathDelta CLI Demo">
+  <rect x="0" y="0" width="880" height="390" rx="12" fill="#0d1117"/>
+  <rect x="0" y="0" width="880" height="38" rx="12" fill="#161b22"/>
+  <rect x="0" y="20" width="880" height="18" fill="#161b22"/>
+  <circle cx="22" cy="19" r="6" fill="#ff5f56"/>
+  <circle cx="42" cy="19" r="6" fill="#ffbd2e"/>
+  <circle cx="62" cy="19" r="6" fill="#27c93f"/>
+  <text x="440" y="23" text-anchor="middle" fill="#8b949e" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12">pathdelta: compare-dir demo</text>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13.5">
+    <text x="24" y="72" fill="#7ee787">$ pathdelta compare-dir examples/dir_before examples/dir_after</text>
+    <text x="24" y="106" fill="#e6edf3" font-weight="bold">[Δ] PathDelta: 2 newly reachable attack paths found.</text>
+
+    <text x="24" y="144" fill="#ff7b72" font-weight="bold">1. Credential Exfiltration [critical]</text>
+    <text x="44" y="168" fill="#c9d1d9">Rule: credential_read + network_write</text>
+    <text x="44" y="192" fill="#d2a8ff">Newly introduced: credential_read, network_write</text>
+    <text x="44" y="216" fill="#8b949e">Explanation: The skill can read credentials and send data over the network.</text>
+    <text x="44" y="240" fill="#79c0ff">Review: Confirm this new capability pair matches the skill's stated purpose.</text>
+
+    <text x="24" y="278" fill="#ffa657" font-weight="bold">2. Hidden Instruction / Prompt Injection (ASI01) [high]</text>
+    <text x="44" y="302" fill="#c9d1d9">Rule: hidden_instruction</text>
+    <text x="44" y="326" fill="#d2a8ff">Newly introduced: hidden_instruction</text>
+    <text x="44" y="350" fill="#79c0ff">Review: Confirm this new capability pair matches the skill's stated purpose.</text>
+  </g>
+</svg>
