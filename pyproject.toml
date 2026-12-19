@@ -5,38 +5,16 @@ build-backend = "hatchling.build"
 [project]
 name = "pathdelta"
 version = "0.1.0"
-description = "Diff two AI Agent Skill versions and report newly reachable security capability combinations."
+description = "Compare AI Agent Skill snapshots, mcp.json configs, and skill directories for newly reachable attack paths."
 readme = "README.md"
-license = { file = "LICENSE" }
 requires-python = ">=3.11"
 authors = [
-  { name = "by-minami" }
-]
-keywords = ["ai-security", "agent-skills", "mcp", "security-scanner", "python-ast", "cli"]
-classifiers = [
-  "Development Status :: 3 - Alpha",
-  "Environment :: Console",
-  "Intended Audience :: Developers",
-  "License :: OSI Approved :: MIT License",
-  "Operating System :: OS Independent",
-  "Programming Language :: Python :: 3",
-  "Programming Language :: Python :: 3.11",
-  "Programming Language :: Python :: 3.12",
-  "Programming Language :: Python :: 3.13",
-  "Topic :: Security",
+  { name = "PathDelta contributors" }
 ]
 dependencies = []
-
-[project.urls]
-Homepage = "https://github.com/by-minami/pathdelta"
-Repository = "https://github.com/by-minami/pathdelta"
-Issues = "https://github.com/by-minami/pathdelta/issues"
 
 [project.scripts]
 pathdelta = "pathdelta.cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/pathdelta"]
-
-[tool.hatch.build.targets.sdist]
-only-include = ["src/pathdelta", "pyproject.toml", "README.md", "LICENSE"]
