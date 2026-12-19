@@ -1,9 +1,10 @@
 # PathDelta
 
-![CI](https://github.com/by-minami/pathdelta/actions/workflows/test.yml/badge.svg)
-![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
-![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)
-![Dependencies: zero](https://img.shields.io/badge/dependencies-zero-brightgreen.svg)
+<p>
+  <img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" height="20">
+  <img src="https://img.shields.io/badge/python-3.11%2B-blue.svg" alt="Python 3.11+" height="20">
+  <img src="https://img.shields.io/badge/dependencies-zero-brightgreen.svg" alt="Dependencies: zero" height="20">
+</p>
 
 Agent skills change over time. PathDelta diffs two versions and reports only the **new** risk combinations added by an update.
 
