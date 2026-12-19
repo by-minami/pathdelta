@@ -1,6 +1,7 @@
 # PathDelta
 
 <p>
+  <img src="https://github.com/by-minami/pathdelta/actions/workflows/test.yml/badge.svg" alt="CI" height="20">
   <img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" height="20">
   <img src="https://img.shields.io/badge/python-3.11%2B-blue.svg" alt="Python 3.11+" height="20">
   <img src="https://img.shields.io/badge/dependencies-zero-brightgreen.svg" alt="Dependencies: zero" height="20">
