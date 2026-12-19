@@ -20,11 +20,11 @@ Agent skills change over time. PathDelta diffs two versions and reports only the
 
 ```mermaid
 flowchart LR
-    A["Skill before\n(SKILL.md / scripts / mcp.json)"] --> C["Tier 1: py_ast.py / scanner.py / mcp.py\n(plain-text + Python AST taint)"]
-    B["Skill after\n(SKILL.md / scripts / mcp.json)"] --> C
-    C --> D["engine.py + rules.py\n(deterministic delta rules)"]
-    D --> E["CLI Review Prompt\n(text / JSON)"]
-    D -.->|--with-llm\n(optional, off by default)| F["Tier 2: triage.py\n(OpenAI-compatible LLM, no tools)"]
+    A["Skill before<br/>(SKILL.md / scripts / mcp.json)"] --> C["Tier 1: py_ast.py / scanner.py / mcp.py<br/>(plain-text + Python AST taint)"]
+    B["Skill after<br/>(SKILL.md / scripts / mcp.json)"] --> C
+    C --> D["engine.py + rules.py<br/>(deterministic delta rules)"]
+    D --> E["CLI Review Prompt<br/>(text / JSON)"]
+    D -.->|"--with-llm (optional, off by default)"| F["Tier 2: triage.py<br/>(OpenAI-compatible LLM, no tools)"]
     F --> E
 ```
 
