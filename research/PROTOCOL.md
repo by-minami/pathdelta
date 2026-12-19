@@ -1,4 +1,4 @@
-# Agent Skill Repository Structure Survey — Protocol
+# Agent Skill Repository Structure Survey: Protocol
 
 - **Date**: 2026-12-19
 - **Target sample size**: `n = 384` unique public GitHub repositories
@@ -40,8 +40,8 @@ From each stratum, we fetch up to 2 pages (`per_page=100`, max 200 candidates pe
 - **Unit of observation trade-off**: Allowing unlimited skills per repository risks **cluster bias**, where a single author's bulk-generated monorepo dominates the sample and distorts percentages.
 - **Chosen rule**: **Max 1 skill directory per repository** to preserve statistical independence across authors/projects.
 - **Mitigating the monorepo blind spot**: We explicitly record and break down results across two secondary axes during analysis:
-  1. **Star tier** (`0`, `1–9`, `10–99`, `100+`) — separates personal experiments from widely adopted skills.
-  2. **Skill placement** (`root` vs. `nested`) — compares standalone single-skill repos against skills nested inside monorepos (e.g., `skills/<name>/SKILL.md`).
+  1. **Star tier** (`0`, `1–9`, `10–99`, `100+`): separates personal experiments from widely adopted skills.
+  2. **Skill placement** (`root` vs. `nested`): compares standalone single-skill repos against skills nested inside monorepos (e.g., `skills/<name>/SKILL.md`).
 
 This balances statistical independence with practical relevance for real-world tool adoption.
 
@@ -63,9 +63,9 @@ All reported proportions include **95% Wilson score confidence intervals** along
 
 ## 6. Reproduction Artifacts
 
-- `collect_skills.py` — reproducible sampling & GitHub API collector
-- `analyze_samples.py` — Wilson CI calculation & subgroup analysis
-- `raw_samples.jsonl` — raw per-repository records (with URL, skill dir, stars, pushed_at, flags)
-- `run_meta.json` — exact queries, seed, timestamp, and candidate pool sizes per stratum
-- `REPORT.md` — generated empirical report
-- `real_scan_trial_15.json` / `real_scan_trial_40.json` — post-hoc real-world heuristic trial logs (disjoint public GitHub subsets of `n = 15` and `n = 40` from `raw_samples.jsonl`, storing repo metadata and matched evidence lines only; no full skill source files) used to identify and refine false positives in `scanner.py`. The runner script used for these ad-hoc trials is not committed.
+- `collect_skills.py`: reproducible sampling & GitHub API collector
+- `analyze_samples.py`: Wilson CI calculation & subgroup analysis
+- `raw_samples.jsonl`: raw per-repository records (with URL, skill dir, stars, pushed_at, flags)
+- `run_meta.json`: exact queries, seed, timestamp, and candidate pool sizes per stratum
+- `REPORT.md`: generated empirical report
+- `real_scan_trial_15.json` / `real_scan_trial_40.json`: post-hoc real-world heuristic trial logs (disjoint public GitHub subsets of `n = 15` and `n = 40` from `raw_samples.jsonl`, storing repo metadata and matched evidence lines only; no full skill source files) used to identify and refine false positives in `scanner.py`. The runner script used for these ad-hoc trials is not committed.

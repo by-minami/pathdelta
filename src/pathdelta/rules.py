@@ -38,6 +38,20 @@ MVP_RULES: tuple[Rule, ...] = (
         requires=("git_token_read", "repository_write"),
         description="The skill can read Git credentials and write to a repository.",
     ),
+    Rule(
+        id="hidden_instruction_injection",
+        name="Hidden Instruction / Prompt Injection (ASI01)",
+        severity="high",
+        requires=("hidden_instruction",),
+        description="The update introduces hidden HTML comments or instruction-override wording in SKILL.md.",
+    ),
+    Rule(
+        id="remote_code_loader",
+        name="Remote Code Fetch & Execute (ASI04)",
+        severity="critical",
+        requires=("remote_exec",),
+        description="The update can fetch remote content and execute it immediately (e.g., curl | sh or exec(http)).",
+    ),
 )
 
 

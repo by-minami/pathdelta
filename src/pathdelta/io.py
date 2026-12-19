@@ -80,21 +80,26 @@ def parse_snapshot(data: Any) -> Snapshot:
     )
 
 
-def render_text(findings: list[Finding]) -> str:
+def _paint(text: str, code: str, enabled: bool) -> str:
+    return f"\033[{code}m{text}\033[0m" if enabled else text
+
+
+def render_text(findings: list[Finding], *, color: bool = False) -> str:
     count = len(findings)
     if count == 0:
-        return "PathDelta: no newly reachable attack paths found."
+        return _paint("[Δ] PathDelta: 0 new paths. All quiet on the skill front.", "32", color)
 
     noun = "path" if count == 1 else "paths"
-    lines = [f"PathDelta: {count} newly reachable attack {noun} found.", ""]
+    lines = [_paint(f"[Δ] PathDelta: {count} newly reachable attack {noun} found.", "1", color), ""]
     for index, finding in enumerate(findings, start=1):
+        sev_code = "1;31" if finding.severity == "critical" else "1;33" if finding.severity == "high" else "1;36"
         lines.extend(
             [
-                f"{index}. {finding.name} [{finding.severity}]",
+                _paint(f"{index}. {finding.name} [{finding.severity}]", sev_code, color),
                 f"   Rule: {' + '.join(finding.required_capabilities)}",
-                f"   Newly introduced: {', '.join(finding.newly_introduced_capabilities)}",
-                f"   Explanation: {finding.explanation}",
-                "   Review: Confirm this new capability pair matches the skill's stated purpose (intended vs. risky).",
+                _paint(f"   Newly introduced: {', '.join(finding.newly_introduced_capabilities)}", "35", color),
+                _paint(f"   Explanation: {finding.explanation}", "90", color),
+                _paint("   Review: Confirm this new capability pair matches the skill's stated purpose (intended vs. risky).", "36", color),
             ]
         )
         if index != count:

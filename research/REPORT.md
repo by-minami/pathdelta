@@ -1,4 +1,4 @@
-# Agent Skill Repository Structure Survey — Report
+# Agent Skill Repository Structure Survey: Report
 
 - **Collected**: `2026-12-19T05:09:44.468327+00:00`
 - **Raw collected**: `384` unique public GitHub repositories
@@ -48,5 +48,5 @@
 
 ## 5. Interpretation Notes
 
-- Use the 95% confidence intervals—not just point estimates—when making design trade-offs.
+- Use the 95% confidence intervals (not just point estimates) when making design trade-offs.
 - Compare `100+` stars and `nested` rows against the overall sample to see whether widely adopted / monorepo skills differ from solo experimental repos.
