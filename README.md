@@ -1,16 +1,30 @@
 # PathDelta
 
-PathDelta is a lightweight, deterministic Python CLI that compares **before vs. after** Agent Skill versions (normalized JSON snapshots, `mcp.json` configs, or full skill directories) and highlights **newly reachable capability combinations** introduced by an update.
+![CI](https://github.com/by-minami/pathdelta/actions/workflows/test.yml/badge.svg)
+![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
+![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)
+![Dependencies: zero](https://img.shields.io/badge/dependencies-zero-brightgreen.svg)
 
-- **New to Agent Skills?** Read **[`docs/SKILL_BASICS.md`](docs/SKILL_BASICS.md)** (JP — structure, provider differences, real-world patterns, and indirect prompt injection risks).
+Agent skills change over time. PathDelta diffs two versions and reports only the **new** risk combinations added by an update.
+
+- **Delta only:** ignores issues that already existed before the update.
+- **Safe by default:** reads plain text and Python AST, never executes target code, zero dependencies.
+- **Optional intent check:** `--with-ollama` flags mismatches between the skill's stated purpose and its new capabilities.
+
+![PathDelta CLI Demo](docs/demo.svg)
+
+- **New to Agent Skills?** Read **[`docs/SKILL_BASICS.md`](docs/SKILL_BASICS.md)** (structure, provider differences, real-world patterns, and indirect prompt injection risks).
+- **Threat taxonomy & honest coverage (OWASP ASI 2026 / 2026 arXiv papers):** **[`docs/THREAT_COVERAGE.md`](docs/THREAT_COVERAGE.md)**.
 - **Empirical survey (`n = 370` public GitHub repos, 95% Wilson CIs):** **[`research/REPORT.md`](research/REPORT.md)** and **[`research/PROTOCOL.md`](research/PROTOCOL.md)**.
 
 ```mermaid
 flowchart LR
-    A["Skill before\n(SKILL.md / scripts / mcp.json)"] --> C["scanner.py / mcp.py / io.py\n(plain-text extraction, never executed)"]
+    A["Skill before\n(SKILL.md / scripts / mcp.json)"] --> C["Tier 1: py_ast.py / scanner.py / mcp.py\n(plain-text + Python AST taint)"]
     B["Skill after\n(SKILL.md / scripts / mcp.json)"] --> C
     C --> D["engine.py + rules.py\n(deterministic delta rules)"]
     D --> E["CLI Review Prompt\n(text / JSON)"]
+    D -.->|--with-ollama\n(optional, off by default)| F["Tier 2: triage.py\n(local Decision Model, no tools)"]
+    F --> E
 ```
 
 ## Empirical Design Basis (`n = 370` Public GitHub Repos)
@@ -37,49 +51,84 @@ Key takeaway: `*mcp*.json` alone appears in only **1.1%** of sampled repos, wher
 | **MCPProxy / Cisco MCP Watchdog** | Runtime proxying, tool-definition hash pinning, and rug-pull drift monitoring |
 | **PathDelta** | **Zero-network, deterministic capability *delta* review**: surfacing newly unlocked permission pairs between versions to prompt human review |
 
-## Development Setup
+## Quick Start
 
-Requires Python 3.11 or newer (stdlib only — zero runtime dependencies).
+Requires Python 3.11 or newer (stdlib only, zero runtime dependencies).
 
-```powershell
+Install directly from GitHub (Windows / macOS / Linux):
+
+```bash
+pip install git+https://github.com/by-minami/pathdelta.git
+```
+
+Or set up for local development:
+
+```bash
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+# macOS / Linux: source .venv/bin/activate
+# Windows (PowerShell): .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 python -m pip install -e .
 ```
 
 Run tests:
 
-```powershell
+```bash
 python -m unittest discover -s tests -p "test_*.py" -v
 ```
 
 ## CLI Usage
 
-Compare two **skill directories** (`SKILL.md`, script files, and `*mcp*.json`; read strictly as plain text, never executed):
+Compare two **skill directories** (`SKILL.md`, script files, and `*mcp*.json`; uses stdlib Python AST + 2-pass intra-scope taint tracking for `.py` files, never executes target code):
 
-```powershell
-pathdelta compare-dir path\to\skill_before path\to\skill_after
-pathdelta compare-dir path\to\skill_before path\to\skill_after --format json
+```bash
+pathdelta compare-dir examples/dir_before examples/dir_after
+pathdelta compare-dir examples/dir_before examples/dir_after --format json
+```
+
+Optional **Tier 2 intent triage** (OpenAI-compatible `/v1/chat/completions`, works with **Ollama, vLLM, LM Studio, llama.cpp**, CPU or GPU, off by default, tool-less, JSON-only, advisory only):
+
+```bash
+pathdelta compare-dir examples/dir_before examples/dir_after --with-llm
+pathdelta compare-dir examples/dir_before examples/dir_after --with-llm --llm-url http://127.0.0.1:8000/v1/chat/completions --llm-model <model-name>
+```
+*(Aliases `--with-ollama` and `--ollama-model` are also supported. For authenticated endpoints, set `PATHDELTA_LLM_API_KEY`.)*
+
+Example output (`examples/dir_before` -> `examples/dir_after`):
+
+```text
+[Δ] PathDelta: 2 newly reachable attack paths found.
+
+1. Credential Exfiltration [critical]
+   Rule: credential_read + network_write
+   Newly introduced: credential_read, network_write
+   Explanation: The skill can read credentials and send data over the network.
+   Review: Confirm this new capability pair matches the skill's stated purpose (intended vs. risky).
+
+2. Hidden Instruction / Prompt Injection (ASI01) [high]
+   Rule: hidden_instruction
+   Newly introduced: hidden_instruction
+   Explanation: The update introduces hidden HTML comments or instruction-override wording in SKILL.md.
+   Review: Confirm this new capability pair matches the skill's stated purpose (intended vs. risky).
 ```
 
 Compare two **normalized capability snapshots**:
 
-```powershell
-pathdelta compare examples\before.json examples\after.json
-pathdelta compare examples\before.json examples\after.json --format json
+```bash
+pathdelta compare examples/before.json examples/after.json
+pathdelta compare examples/before.json examples/after.json --format json
 ```
 
 Compare two **`mcp.json`** configuration files:
 
-```powershell
-pathdelta compare-mcp examples\mcp_before.json examples\mcp_after.json
+```bash
+pathdelta compare-mcp examples/mcp_before.json examples/mcp_after.json
 ```
 
 ## Evaluation & Real-World Trial
 
 ### 1. Deterministic Engine Suite (`evals/run_eval.py`)
-12 pre-normalized snapshot cases (7 new attack paths, 5 safe/regression cases): **12 / 12 PASS** (Precision 100%, Recall 100%, FPR 0%, avg latency ~0.005 ms). *This verifies rule engine correctness only—not real-world heuristic accuracy.*
+12 pre-normalized snapshot cases (7 new attack paths, 5 safe/regression cases): **12 / 12 PASS** (Precision 100%, Recall 100%, FPR 0%, avg latency ~0.005 ms). *This verifies rule engine correctness only, not real-world heuristic accuracy.*
 
 ### 2. Synthetic Folder-Scan Eval (`evals/run_dir_eval.py`)
 8 folder-based cases including intentional false-positive and false-negative traps:
@@ -91,33 +140,20 @@ pathdelta compare-mcp examples\mcp_before.json examples\mcp_after.json
 | Recall | 80.0% | **100.0%** |
 | False Positive Rate | 33.3% | **0.0%** |
 
-### 3. Unseen Real-World Trials (`n = 15` and `n = 40`)
-Running the scanner on unseen public GitHub skills revealed the **real-world limits of regex heuristics**:
-
-- **Trial 1 (`research/real_scan_trial_15.json`, `n = 15`)**:
-  - `slowmist/misttrack-skills` (38★) legitimately reads `MISTTRACK_API_KEY` and calls `requests.get(BASE_URL)`, yet triggered `credential_exfiltration [critical]`.
-  - Documentation examples in `README.md` (`fetch("/todos")`) and explanatory `.md` files caused false positives.
-  - *Fixes*: restricted Markdown scanning to `SKILL.md` only (skipping `README.md` and other `.md` files), removed `requests.get`/`httpx.get` from `network_write`, and added a human `Review:` prompt to CLI output.
-- **Trial 2 (`research/real_scan_trial_40.json`, `n = 40`, zero overlap with Trial 1)**:
-  - **9 / 40 (22.5%)** triggered attack-path alerts—and **all 9** were benign/intended uses:
-    1. Generic env vars (`process.env.ProgramFiles`, `SKILLS_CLI_VERSION`, `rsync --exclude .env`) matched `credential_read`.
-    2. Localhost health checks (`127.0.0.1`), `socket` lockfiles, and `request.socket` matched `network_write`.
-    3. Ordinary CLI argument checks (`sys.argv`) matched `untrusted_input`.
-    4. Code comments (`// ... subprocess`) and Markdown negations (`Do NOT use for: webhook`) matched literally.
-  - *Fixes*: skipped code comments & negation lines, restricted `env` matching to secret-like key names, excluded localhost/loopback from `network_write`, and dropped `sys.argv` from `untrusted_input`.
-  - *Re-check on the recorded evidence lines*: alerts dropped from **9 / 40 (22.5%) -> 1 / 40 (2.5%)** (the single remaining trigger is `op7418/Claude-to-IM-skill`, 2,904★, which genuinely reads `ANTHROPIC_API_KEY` and calls Telegram via `curl`—an actual candidate worth human review). *Note: this re-check re-filters previously recorded evidence lines, not a full fresh re-download of all 40 repos.*
-
-## Fundamental Lesson: Why Regex Always Plays Whack-a-Mole
-
-Every trial surfaced a new class of false positive because **regex reads text, not meaning, data flow, or intent**:
-- It cannot tell whether `API_KEY` actually flows into an outbound `curl` call (taint analysis / AST is needed).
-- It cannot tell whether sending data to Telegram is the user's intended feature or an attack (intent vs. capability gap).
-
-That is why PathDelta stays honest as a **zero-dependency capability-delta review tool**—not a claim of complete security detection.
+### 3. Real-World Validation Summary
+- Across **55 unseen public GitHub skills** (`n = 15` + `n = 40`), iterative filtering reduced false-positive alerts from **9 / 40 (22.5%) -> 1 / 40 (2.5%)** (0 confirmed malicious samples).
+- Optional **Tier 2 local triage** (example run: `qwen2.5:3b` on RTX 3050 6GB; CPU/GPU & model-agnostic) improved intent-vs-capability accuracy from **60% (FPR 80%) -> 100% (FPR 0%)** on `n = 10`, and defended **6 / 6** adversarial prompt-injection stress tests.
+- Full methodology, failure patterns, why regex plays whack-a-mole, and caveats are documented in **[`research/EVAL_NOTES.md`](research/EVAL_NOTES.md)**.
 
 ## Honest Limitations
 
-- **Heuristics are not proofs**: Regex matching cannot replace AST analysis, taint tracking, or runtime sandboxing. It will miss obfuscated code, aliases, or behaviors hidden in external packages.
-- **Only 4 MVP rules**: The current ruleset is a minimal starting set, not a full OWASP Agentic Top 10 taxonomy.
-- **No automatic intent verification**: PathDelta tells you *what capability combination appeared*; deciding whether it is legitimate remains a human review step.
-- **Indirect Prompt Injection**: PathDelta itself reads files strictly as plain text and is not vulnerable to prompt injection; however, passing untrusted `SKILL.md` content directly to an LLM requires strict tool-less isolation (see [`docs/SKILL_BASICS.md`](docs/SKILL_BASICS.md)).
+- **Partial taxonomy coverage (6 rules)**: See [`docs/THREAT_COVERAGE.md`](docs/THREAT_COVERAGE.md) for the exact mapping against OWASP ASI Top 10 (2026) and 2026 arXiv studies (`ASI01`–`ASI05` partially covered; `ASI06`–`ASI10` out of scope).
+- **Python AST scope**: `py_ast.py` tracks intra-scope secret flows (`env` + sensitive `open()`/`Path.read_text()`) for `.py` files only; JS/TS and Shell still rely on regex heuristics.
+- **No automatic intent proof**: Tier 2 `--with-ollama` is advisory only and can still be bypassed by sufficiently clever phrasing or obfuscation.
+- **Indirect Prompt Injection**: Tier 1 reads files strictly as plain text and is not vulnerable to prompt injection; Tier 2 isolates inputs with zero tools and strict JSON output parsing.
+
+## Contributing, Security & License
+
+- **Contributing**: See [`CONTRIBUTING.md`](CONTRIBUTING.md).
+- **Security Policy**: See [`SECURITY.md`](SECURITY.md).
+- **License**: Released under the [MIT License](LICENSE).

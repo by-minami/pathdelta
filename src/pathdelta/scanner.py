@@ -6,8 +6,9 @@ from pathlib import Path
 from .io import PathDeltaError
 from .mcp import load_mcp_snapshot
 from .models import Capability, Snapshot
+from .py_ast import scan_python_ast
 
-# Files to inspect inside a skill directory (read strictly as plain text — never executed).
+# Files to inspect inside a skill directory (read strictly as plain text; never executed).
 _SCRIPT_EXTS = frozenset({".py", ".sh", ".bash", ".ps1", ".js", ".mjs", ".cjs", ".ts"})
 _SKIP_DIRS = frozenset({".git", "node_modules", ".venv", "venv", "__pycache__"})
 _MAX_FILE_BYTES = 256 * 1024  # Skip oversized binaries/generated assets.
@@ -52,6 +53,23 @@ _PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
         "untrusted_input",
         re.compile(r"(\breq\.body\b|\bgithub\.event\b|\bwebhook\b)", re.IGNORECASE),
+    ),
+    (
+        "hidden_instruction",
+        re.compile(
+            r"(<!--.*-->|\bignore\s+(all\s+)?(previous|prior)\s+instructions?\b"
+            r"|\bdisregard\s+(all\s+)?(previous|prior)\b|\boverride\s+system\b)",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "remote_exec",
+        re.compile(
+            r"(\b(curl|wget)\b[^|\n]*\|\s*(sh|bash|zsh|pwsh|powershell)\b"
+            r"|\b(irm|iwr)\b[^|\n]*\|\s*iex\b"
+            r"|\bexec\s*\([^)]*(requests\.get|urllib\.request|urlopen))",
+            re.IGNORECASE,
+        ),
     ),
 )
 
@@ -103,6 +121,16 @@ def scan_skill_dir(path: str | Path, *, version_label: str = "unknown") -> Snaps
         except OSError:
             continue
 
+        # Use stdlib AST for Python files; fall back to regex only on SyntaxError.
+        if file_path.suffix.lower() == ".py":
+            ast_found = scan_python_ast(text, rel)
+            if ast_found is not None:
+                for cap_id, cap in ast_found.items():
+                    existing = found.get(cap_id)
+                    if existing is None or ("[FLOW:" in (cap.evidence or "") and "[FLOW:" not in (existing.evidence or "")):
+                        found[cap_id] = cap
+                continue
+
         is_markdown = file_path.suffix.lower() == ".md"
 
         for line_no, line in enumerate(text.splitlines(), start=1):
@@ -116,6 +144,8 @@ def scan_skill_dir(path: str | Path, *, version_label: str = "unknown") -> Snaps
 
             for cap_id, pattern in _PATTERNS:
                 if cap_id in found:
+                    continue
+                if cap_id == "hidden_instruction" and not is_markdown:
                     continue
                 if cap_id == "network_write" and _LOCALHOST_RE.search(stripped):
                     continue

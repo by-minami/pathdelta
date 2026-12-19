@@ -34,7 +34,12 @@ class IoTests(unittest.TestCase):
                     parse_snapshot(payload)
 
     def test_render_text_for_no_findings(self) -> None:
-        self.assertEqual(render_text([]), "PathDelta: no newly reachable attack paths found.")
+        self.assertEqual(render_text([]), "[Δ] PathDelta: 0 new paths. All quiet on the skill front.")
+
+    def test_render_text_supports_optional_ansi_color(self) -> None:
+        colored = render_text([], color=True)
+        self.assertIn("\033[32m", colored)
+        self.assertIn("\033[0m", colored)
 
     def test_render_json_is_pretty_printed(self) -> None:
         before = parse_snapshot({"skill_id": "demo", "version": "1.0.0", "capabilities": []})
